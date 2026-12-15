@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Montagem Amarela — RPG de Terror Psicológico</title>
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="sanity-high">
+  <!-- Textura sutil e vinheta -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="yellow-sign-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 6 C42 18, 52 24, 54 34 C56 44, 44 56, 32 58 C20 56, 8 44, 10 34 C12 24, 22 18, 32 6 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M32 14 L32 50 M18 28 C26 24, 38 24, 46 28 M21 40 C28 45, 36 45, 43 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="32" cy="26" r="3" fill="currentColor"/>
+      </svg>
+      <div>
+        <h1 class="brand-title">A MONTAGEM AMARELA</h1>
+        <p class="brand-subtitle">Teatro Cassilda · Galpão 7 · Dossiê Investigativo</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <button id="btn-audio" class="btn-ghost" type="button" aria-pressed="false" title="Alternar áudio ambiente e efeitos">
+        <span id="audio-icon">♪</span> <span id="audio-label">Som: Ligado</span>
+      </button>
+      <button id="btn-restart" class="btn-ghost btn-danger-ghost" type="button" title="Reiniciar investigação">
+        Reiniciar
+      </button>
+    </div>
+  </header>
+
+  <!-- TELA 1: CRIAÇÃO DE PERSONAGEM -->
+  <main id="screen-setup" class="setup-container">
+    <section class="dossier-intro card">
+      <div class="stamp">CONFIDENCIAL // GALPÃO 7</div>
+      <h2>O Segundo Ato Nunca Deveria Ser Ensaiado</h2>
+      <p>
+        Há três dias, <strong>Lucas Andrade</strong>, técnico de som de uma companhia teatral independente,
+        enviou uma última mensagem antes de desaparecer no antigo <em>Galpão 7</em>, onde o diretor
+        Henrique Valença conduz os ensaios fechados de uma adaptação moderna de <strong>O Rei de Amarelo</strong>.
+      </p>
+      <p class="quote-epigraph">
+        “Ao longo da costa as ondas de nuvens quebram, os sóis gêmeos afundam atrás do lago, as sombras alongam-se em Carcosa.”
+      </p>
+    </section>
+
+    <section class="setup-form card">
+      <h3>1. Identificação do Investigador</h3>
+      <div class="input-group">
+        <label for="input-player-name">Nome do Protagonista</label>
+        <input id="input-player-name" type="text" maxlength="32" placeholder="Ex.: Artur Mendes" autocomplete="off" />
+      </div>
+
+      <h3>2. Escolha seu Arquétipo</h3>
+      <div id="archetype-list" class="archetype-grid" role="radiogroup" aria-label="Arquétipos disponíveis">
+        <!-- Preenchido via engine.js -->
+      </div>
+
+      <h3>3. Bônus de Especialização (+1 em um atributo)</h3>
+      <div id="bonus-attr-list" class="bonus-grid" role="radiogroup" aria-label="Atributo bônus">
+        <!-- Preenchido via engine.js -->
+      </div>
+
+      <div class="setup-actions">
+        <button id="btn-start-game" class="btn-primary" type="button">
+          Cruzar as Portas do Teatro
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- TELA 2: JOGO PRINCIPAL -->
+  <main id="screen-game" class="game-layout hidden">
+    <!-- Coluna Principal: Narrativa e Escolhas -->
+    <section class="narrative-column">
+      <div class="scene-header">
+        <span id="scene-act" class="badge-act">ATO I</span>
+        <span id="scene-location" class="scene-location">Entrada do Galpão 7</span>
+      </div>
+
+      <article id="scene-card" class="scene-card card">
+        <div id="feedback-banner" class="feedback-banner hidden" role="status"></div>
+        <div id="scene-text" class="scene-text"></div>
+
+        <div id="ending-panel" class="ending-panel hidden">
+          <div id="ending-badge" class="ending-badge">FINAL</div>
+          <h2 id="ending-title" class="ending-title"></h2>
+          <div id="ending-stats" class="ending-stats"></div>
+          <button id="btn-play-again" class="btn-primary" type="button">Iniciar Nova Investigação</button>
+        </div>
+      </article>
+
+      <nav id="choices-container" class="choices-container" aria-label="Escolhas disponíveis">
+        <!-- Botões de escolha gerados dinamicamente -->
+      </nav>
+    </section>
+
+    <!-- Coluna Lateral: Ficha, Barras, Inventário e Pistas -->
+    <aside class="dossier-column">
+      <section class="card sheet-card">
+        <div class="sheet-header">
+          <div>
+            <h2 id="sheet-name" class="sheet-name">Investigador</h2>
+            <p id="sheet-archetype" class="sheet-archetype">Arquétipo</p>
+          </div>
+          <span class="sheet-tag">FICHA</span>
+        </div>
+
+        <div class="vitals">
+          <div class="vital-row">
+            <div class="vital-label-row">
+              <span>Vida</span>
+              <span id="hp-value" class="mono">10 / 10</span>
+            </div>
+            <div class="bar-track">
+              <div id="hp-bar" class="bar-fill bar-hp" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="vital-row">
+            <div class="vital-label-row">
+              <span>Sanidade <em id="sanity-state-label" class="sanity-state">Lúcido</em></span>
+              <span id="sanity-value" class="mono">12 / 12</span>
+            </div>
+            <div class="bar-track">
+              <div id="sanity-bar" class="bar-fill bar-sanity" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="attributes-grid">
+          <div class="attr-box" title="Lógica, pesquisa, análise de documentos e dedução">
+            <span class="attr-name">Razão</span>
+            <span id="attr-raz" class="attr-val mono">+0</span>
+          </div>
+          <div class="attr-box" title="Observar detalhes ocultos, ouvir ruídos e notar mentiras">
+            <span class="attr-name">Percepção</span>
+            <span id="attr-per" class="attr-val mono">+0</span>
+          </div>
+          <div class="attr-box" title="Resistência mental, sangue-frio e defesa contra o Sinal Amarelo">
+            <span class="attr-name">Vontade</span>
+            <span id="attr-von" class="attr-val mono">+0</span>
+          </div>
+          <div class="attr-box" title="Força, agilidade, fôlego e confrontos físicos">
+            <span class="attr-name">Físico</span>
+            <span id="attr-fis" class="attr-val mono">+0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card inventory-card">
+        <div class="tabs-header" role="tablist">
+          <button id="tab-items" class="tab-btn active" type="button" role="tab" aria-selected="true">
+            Itens (<span id="count-items">0</span>)
+          </button>
+          <button id="tab-clues" class="tab-btn" type="button" role="tab" aria-selected="false">
+            Pistas (<span id="count-clues">0</span>)
+          </button>
+        </div>
+
+        <div id="panel-items" class="tab-panel">
+          <ul id="list-items" class="dossier-list"></ul>
+        </div>
+        <div id="panel-clues" class="tab-panel hidden">
+          <ul id="list-clues" class="dossier-list"></ul>
+        </div>
+      </section>
+
+      <section class="card log-card">
+        <h3 class="log-title">Registro de Testes (d20)</h3>
+        <ul id="roll-history" class="roll-history mono">
+          <li class="muted">Nenhuma rolagem realizada ainda.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <!-- MODAL: ROLAGEM DO D20 -->
+  <div id="modal-dice" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dice-title">
+    <div class="modal-box dice-modal">
+      <p id="dice-check-label" class="dice-check-label mono">TESTE DE PERCEPÇÃO · CD 13</p>
+      <h3 id="dice-title" class="dice-title">Examinar a fita</h3>
+
+      <div class="dice-stage">
+        <div id="dice-visual" class="d20-shape">
+          <svg viewBox="0 0 100 100" class="d20-svg" aria-hidden="true">
+            <polygon points="50,5 93,28 93,72 50,95 7,72 7,28" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <polygon points="50,5 80,55 20,55" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+            <line x1="50" y1="5" x2="50" y2="95" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+            <line x1="7" y1="28" x2="80" y2="55" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+            <line x1="93" y1="28" x2="20" y2="55" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+            <line x1="7" y1="72" x2="50" y2="95" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+          </svg>
+          <span id="dice-number" class="d20-number mono">20</span>
+        </div>
+      </div>
+
+      <div id="dice-breakdown" class="dice-breakdown mono hidden"></div>
+      <div id="dice-outcome" class="dice-outcome hidden"></div>
+
+      <button id="btn-dice-continue" class="btn-primary hidden" type="button">Continuar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: INSPECIONAR ITEM OU PISTA -->
+  <div id="modal-inspect" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inspect-title">
+    <div class="modal-box inspect-modal">
+      <span id="inspect-type" class="stamp">PISTA</span>
+      <h3 id="inspect-title">Título</h3>
+      <p id="inspect-desc" class="inspect-desc"></p>
+      <p id="inspect-effect" class="inspect-effect mono hidden"></p>
+      <button id="btn-inspect-close" class="btn-ghost" type="button">Fechar Arquivo</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR REINÍCIO -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box confirm-modal">
+      <h3 id="confirm-title">Abandonar esta investigação?</h3>
+      <p>Todo o progresso atual, pistas coletadas e estado mental serão apagados.</p>
+      <div class="confirm-actions">
+        <button id="btn-confirm-cancel" class="btn-ghost" type="button">Voltar</button>
+        <button id="btn-confirm-ok" class="btn-danger" type="button">Sim, Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/engine.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
